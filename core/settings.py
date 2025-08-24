@@ -104,7 +104,13 @@ INSTALLED_APPS = [
     'storages',
 
     # Meus apps
-    'usuarios',
+    'usuarios',  # App principal de compatibilidade
+    'usuarios_api',  # Modelos base e API de usuários
+    'administradores',  # Gestão de administradores
+    'clientes',  # Gestão de clientes
+    'geradores',  # Gestão de geradores
+    'parceiros',  # Gestão de parceiros e comissões
+    'unidades_consumidoras',  # Gestão de unidades consumidoras
     'distribuidoras',
     'faturas',
     'usinas',
@@ -245,7 +251,7 @@ MEDIA_URL = '/media/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-AUTH_USER_MODEL = 'usuarios.Users'
+AUTH_USER_MODEL = 'usuarios_api.Users'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (

@@ -12,12 +12,21 @@ from pagamentos.api import router as pagamentos_router
 from faturas.api import router as faturas_router
 # from notificacoes.api import router as notificacoes_router  # Comentado temporariamente
 
+# Novos routers modularizados por tipo de usuário
+from administradores.api import administrador_router
+from clientes.api import cliente_router as clientes_modular_router
+from geradores.api import gerador_router
+# from parceiros.api import parceiro_router  # Será criado posteriormente
+# from unidades_consumidoras.api import unidade_consumidora_router  # Será criado posteriormente
+
 
 api = NinjaAPI(
     title="Energee", 
     version="1.0.0",
+    description="API principal do sistema Energee - Gestão de energia solar"
 )
 
+# APIs existentes (compatibilidade)
 api.add_router("/usinas/", usinas_router)
 api.add_router("/distribuidoras/", distribuidoras_router)
 api.add_router("/usuarios/", usuarios_router)
@@ -30,4 +39,11 @@ api.add_router("/dashboard/", dashboard_router)
 api.add_router("/pagamentos/", pagamentos_router)
 api.add_router("/faturas/", faturas_router)
 # api.add_router("/notificacoes/", notificacoes_router)  # Comentado temporariamente
+
+# Novos endpoints modularizados
+api.add_router("/administradores/", administrador_router, tags=["Administradores"])
+api.add_router("/clientes/", clientes_modular_router, tags=["Clientes"])
+api.add_router("/geradores/", gerador_router, tags=["Geradores"])
+# api.add_router("/parceiros/", parceiro_router, tags=["Parceiros"])  # Será adicionado posteriormente
+# api.add_router("/unidades-consumidoras/", unidade_consumidora_router, tags=["Unidades Consumidoras"])  # Será adicionado posteriormente
   
