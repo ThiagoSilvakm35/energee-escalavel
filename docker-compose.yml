@@ -1,0 +1,89 @@
+version: '3.8'
+services:
+  web_app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: django_app_v2
+    restart: always
+    command: >
+      sh -c "
+        /app/wait-for-it.sh db_v2:3306 --timeout=120 &&
+        gunicorn core.wsgi:application --bind 0.0.0.0:8100 --timeout 120 --access-logfile - --error-logfile - --log-level info &
+        daphne -b 0.0.0.0 -p 8102 core.asgi:application"
+    volumes:
+      - .:/app
+    ports:
+      - "8100:8100"
+      - "8102:8102"
+    depends_on:
+      - db_v2
+      - redis_v2
+    env_file:
+      - .env
+
+  db_v2:
+    image: mysql:8.0
+    container_name: mysql_db_v2
+    restart: always
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data_v2:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d
+
+  redis_v2:
+    image: redis:alpine
+    container_name: redis_v2
+    restart: always
+    ports:
+      - "6380:6379"
+
+  celery_worker_v2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: celery_worker_v2
+    restart: always
+    command: celery -A core worker --loglevel=info
+    volumes:
+      - .:/app
+    depends_on:
+      - redis_v2
+    env_file:
+      - .env
+
+  celery_beat_v2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: celery_beat_v2
+    restart: always
+    command: celery -A core beat --loglevel=info
+    volumes:
+      - .:/app
+    depends_on:
+      - redis_v2
+    env_file:
+      - .env
+
+  phpmyadmin_v2:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_v2
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db_v2
+      PMA_ARBITRARY: "false"
+    depends_on:
+      - db_v2
+
+volumes:
+  mysql_data_v2:
